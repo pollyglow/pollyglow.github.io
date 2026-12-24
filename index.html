@@ -25,9 +25,12 @@ nav a{flex:1 1 auto;display:grid;place-items:center;min-height:46px;padding:0 4p
 nav a[aria-current]{background:var(--wine);color:var(--on)}
 .tip{display:flex;gap:10px;align-items:center;background:var(--wine);color:var(--on);border-radius:14px;padding:8px 8px 8px 14px;margin-bottom:12px;font-size:15px}
 main{box-shadow:0 6px 28px #6d15301a;background:var(--card);border-radius:22px;overflow:hidden}
-.hero{display:grid;grid-template-columns:47fr 53fr;background:#5c0f27;color:#fff0ea;min-height:200px}
-.hero svg,.hero img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 25%}.hero img{position:absolute;inset:0}.hero .ph{position:relative}
-.hero div{padding:16px;align-self:center}.hero b{display:block;font-size:clamp(28px,8vw,42px);margin-bottom:8px}
+.hero{position:relative;aspect-ratio:1;background:#5c0f27;color:#fff}
+.hero svg,.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 15%}
+.hero div{position:absolute;inset:auto 0 0;padding:56px 20px 18px;background:linear-gradient(#4a0a1e00,#4a0a1eb8 45%,#4a0a1ef2);font-size:17px;line-height:1.4}
+.hero b{display:block;font-size:clamp(38px,11vw,54px);margin-bottom:6px}
+@media(min-width:600px){.hero{aspect-ratio:4/3}}
+.ask{display:flex;gap:14px;align-items:center;padding:18px 18px 0}.ask img{width:84px;height:84px;border-radius:50%;object-fit:cover;object-position:50% 12%;flex:none;border:3px solid var(--soft)}.ask p{background:var(--soft);border-radius:16px;padding:11px 14px;font-weight:500}
 .in{padding:22px 18px 26px;display:grid;gap:14px}
 .go,.alt{width:100%;border-radius:13px;font-weight:600;padding:12px;min-height:52px}
 .go{background:var(--wine);color:var(--on)}.go:disabled{opacity:.42;cursor:not-allowed}.alt{border:1.5px solid var(--wine);color:var(--wine)}
@@ -71,7 +74,7 @@ dialog{border:0;border-radius:22px;background:var(--card);color:var(--ink);width
 <dialog id="edit"></dialog><dialog id="story"></dialog><div id="toast" role="status" hidden></div>
 <script>{
 /* ===== СЮДА ВСТАВИТЬ КАРТИНКИ КУКЛЫ: путь к файлу или null, тогда показывается рисунок ===== */
-const PICS={care:'care.jpg',result:'result.jpg',pairs:'pairs.jpg',week:null,kb:'kbeauty.jpg'};
+const PICS={care:'polly-care.jpg',result:'polly-result.jpg',pairs:'polly-pairs.jpg',week:null,kb:'polly-kbeauty.jpg'};
 /* ===== K-BEAUTY: say = мнение Полины, pic = фото. Пустое на сайте не показывается ===== */
 const KB=[
 {g:'Умывание',slot:'clean',l:[
@@ -215,7 +218,7 @@ function art(s){
  week:`${hand(290,296,-12)}<path d="M0 350h400v50H0z" fill="#7d1a37"/><path d="M96 330l90 8 90-8v44l-90 8-90-8z" fill="#fff8f2"/><path d="M186 338v44M112 346l56 5M112 358l56 5M206 351l54-5" stroke="#d98a97" stroke-width="4"/><path d="M302 262h60l-8 96h-44z" fill="#c98f6a"/><path d="M299 252h66v16h-66z" fill="#fff0ea"/><path d="M336 252l8-44" stroke="#d6456b" stroke-width="7"/>`,
  kb:`${hand(112,290,-6)}<g transform="translate(74 222) scale(1.75)">${jar(0,0,'#fff0ea',44)}</g>`}[s];
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Рисунок: героиня клуба ухаживает за кожей"><defs><linearGradient id="g${s}" x2="0" y2="1"><stop stop-color="${bg[0]}"/><stop offset="1" stop-color="${bg[1]}"/></linearGradient></defs><rect width="400" height="400" fill="url(#g${s})"/>${back}${hairB}<path d="M72 400q4-94 82-106h92q78 12 82 106z" fill="${robe}"/><path d="M174 226h52v66q-26 34-52 0z" fill="#d99478"/><path d="M154 294q46 56 92 0l16 6-62 100-62-100z" fill="#efb798"/><path d="M150 292l50 108h-42q-34-60-22-104zM250 292l-50 108h42q34-60 22-104z" fill="${robe}"/><path d="M150 292l50 108M250 292l-50 108" stroke="#3a0a18" stroke-opacity=".22" stroke-width="4"/><path d="M142 160q0-72 58-72t58 72q0 50-28 76-30 24-60 0-28-26-28-76z" fill="#efb798"/><path d="M236 104q22 20 22 56 0 50-28 76-14 11-30 12 40-40 36-144z" fill="#dd9a7e" opacity=".55"/><ellipse cx="162" cy="196" rx="14" ry="8" fill="#e77f86" opacity=".5"/><ellipse cx="238" cy="196" rx="14" ry="8" fill="#e77f86" opacity=".5"/>${eye}<path d="M200 172q-8 24-4 27 5 3 10 0" stroke="#c57d63" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M182 ${s==='pairs'?220:217}q10-9 18-3 8-6 18 ${s==='pairs'?0:3}-8 15-18 15t-18-15z" fill="#b3203f"/><path d="M184 218q16 5 32 0" stroke="#7a0f2a" stroke-width="2.5" fill="none"/>${hairF}<circle cx="141" cy="208" r="7" fill="#d9a55b"/><circle cx="259" cy="208" r="7" fill="#d9a55b"/>${front}</svg>`}
-const hero=(s,t,p)=>`<div class="hero">${PICS[s]?`<span class="ph"><img src="${esc(PICS[s])}" alt="Кукла Полли"></span>`:art(s)}<div><b>${t}</b>${p}</div></div>`;
+const hero=(s,t,p)=>`<div class="hero">${PICS[s]?`<img src="${esc(PICS[s])}" alt="Кукла Полли">`:art(s)}<div><b>${t}</b>${p}</div></div>`;
 /* ---------- разделы ---------- */
 const steps=()=>{const c=SK[S.q.skin][2];return{am:['Мягко умойся',c[0].toUpperCase()+c.slice(1),'SPF 30+ широкого спектра'],pm:['Сними макияж и SPF','Мягко умойся',c[0].toUpperCase()+c.slice(1)]}};
 /* ===== ПРОВЕРКА СОСТАВА ===== */
@@ -252,7 +255,7 @@ const info=k=>`<p><b>Зачем:</b> ${INFO[k][0]}.</p><p><b>Как начать
 const chips=()=>`<div class="chips">${[...Object.entries(T).map(([k,x])=>[k,x.n]),['own','Своя']].map(([k,n])=>`<button data-do="tpl" data-v="${k}" aria-pressed="${k===tpl()}">${n}</button>`).join('')}</div>`;
 const V={
 care(){
- if(S.step>=0&&S.step<5){const q=Q[S.step];return hero('care','Алло, красотка!',q.s)+`<div class="in"><div class="sm">Вопрос ${S.step+1} из 5</div><div class="bar"><i style="width:${(S.step+1)*20}%"></i></div><h1>${q.h}</h1><div class="list">${q.o.map(o=>`<button class="opt" data-do="ans" data-v="${o[0]}"><b>${o[1]}</b><span>${o[2]}</span></button>`).join('')}</div><button class="txt" data-do="back">← Назад</button></div>`}
+ if(S.step>=0&&S.step<5){const q=Q[S.step];return `<div class="ask"><img src="${PICS.care}" alt=""><p>${q.s}</p></div><div class="in"><div class="sm">Вопрос ${S.step+1} из 5</div><div class="bar"><i style="width:${(S.step+1)*20}%"></i></div><h1>${q.h}</h1><div class="list">${q.o.map(o=>`<button class="opt" data-do="ans" data-v="${o[0]}"><b>${o[1]}</b><span>${o[2]}</span></button>`).join('')}</div><button class="txt" data-do="back">← Назад</button></div>`}
  if(S.step===5&&ready()){const k=SK[S.q.skin],p=steps(),q=S.q;let w='';
   if(q.now==='irr')w='Кожа раздражена, поэтому активы на паузу. Только мягкая база, пока не успокоится. Не проходит или становится хуже — к дерматологу.';
   else if(q.now==='med')w='Ты на лечении или после процедуры. Слушай врача, а не этот план. Новое добавляй только после его «да».';
@@ -299,7 +302,7 @@ async function story(){
  try{await Promise.all([document.fonts.load('italic 500 90px "Playfair Display"','Полли Polly'),document.fonts.load('500 40px Inter','Утро'),document.fonts.load('700 40px Inter','Утро')])}catch{}
  g.fillStyle='#5c0f27';g.fillRect(0,0,W,H);
  const im=new Image;im.src=PICS.result||'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(art('result').replace('<svg ','<svg width="1080" height="1080" '));
- try{await im.decode();const s=Math.min(im.width,im.height*W/800),h=s*800/W;g.drawImage(im,(im.width-s)/2,(im.height-h)*.35,s,h,0,0,W,800)}catch{}
+ try{await im.decode();const s=Math.min(im.width,im.height*W/800),h=s*800/W;g.drawImage(im,(im.width-s)/2,(im.height-h)*.1,s,h,0,0,W,800)}catch{}
  g.fillStyle='#fffaf6';g.beginPath();g.moveTo(0,770);g.quadraticCurveTo(540,700,1080,770);g.lineTo(W,H);g.lineTo(0,H);g.fill();
  const text=(t,x,y,f,col,lh,max=900)=>{g.font=f;g.fillStyle=col;let l='';for(const w of t.split(' ')){if(l&&g.measureText(l+' '+w).width>max){g.fillText(l,x,y);y+=lh;l=w}else l=l?l+' '+w:w}g.fillText(l,x,y);return y+lh};
  const P='italic 500 ',pf='px "Playfair Display",Georgia,serif',p=steps();
