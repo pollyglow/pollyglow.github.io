@@ -35,7 +35,7 @@ main{box-shadow:0 6px 28px #6d15301a;background:var(--card);border-radius:22px;o
 .go,.alt{width:100%;border-radius:13px;font-weight:600;padding:12px;min-height:52px}
 .go{background:var(--wine);color:var(--on)}.go:disabled{opacity:.42;cursor:not-allowed}.alt{border:1.5px solid var(--wine);color:var(--wine)}
 .txt{font-weight:600;color:var(--wine);text-align:left;padding:0;justify-self:start}
-.opt{display:grid;width:100%;text-align:left;padding:11px 14px;background:var(--soft);border-radius:13px}.opt:hover{outline:2px solid var(--wine)}
+.opt{display:grid;width:100%;text-align:left;padding:11px 14px;background:var(--soft);border-radius:13px}.opt[aria-pressed=true]{background:var(--wine);color:var(--on)}.opt[aria-pressed=true] span{color:var(--on)}.box ul{margin:0;padding-left:20px}.box li+li{margin-top:8px}.opt:hover{outline:2px solid var(--wine)}
 .opt b{font-weight:600}.opt span,.sm{font-size:14px;color:var(--mute)}.list{display:grid;gap:8px}
 .bar{height:6px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--wine)}
 .box{background:var(--soft);border-radius:15px;padding:16px;display:grid;gap:8px}.box ol{margin:0;padding-left:20px}
@@ -148,13 +148,14 @@ function pair(a,b){
 const proof=v=>`<details class="sm"><summary>Откуда это</summary><p>${LV[v[3]]}.${v[4]?` <a href="${SRC[v[4]][1]}" target="_blank" rel="noopener">${SRC[v[4]][0]}</a>`:''}</p></details>`;
 const Q=[
 {k:'skin',h:'Какая у тебя кожа?',s:'Вспомни, как она ведёт себя к середине дня.',o:[['oily','Жирная','Блестит почти всё лицо'],['combo','Комбинированная','Т-зона блестит, щёки суше'],['dry','Сухая','Часто тянет'],['norm','Нормальная','Обычно всё ок'],['idk','Пока не знаю','Начнём с простой базы']]},
-{k:'goal',h:'Что бесит больше всего?',s:'Выбирай одно. Остальное подождёт ))',o:[['acne','Прыщи','Выскакивают регулярно или перед месячными'],['marks','Следы после прыщей','Прыщ прошёл, а пятно осталось'],['dots','Чёрные точки','Чаще на носу и подбородке'],['shine','Жирный блеск','К обеду уже сияю'],['red','Покраснение','Краснеют щёки или нос'],['dryness','Сухость','Тянет и шелушится'],['fine','Всё устраивает','Хочу простой уход']]},
+{k:'goal',h:'Что бесит больше всего?',s:'Можно выбрать до трёх.',o:[['acne','Прыщи','Выскакивают регулярно или перед месячными'],['marks','Следы после прыщей','Прыщ прошёл, а пятно осталось'],['dots','Чёрные точки','Чаще на носу и подбородке'],['shine','Жирный блеск','К обеду уже сияю'],['red','Покраснение','Краснеют щёки или нос'],['dryness','Сухость','Тянет и шелушится'],['fine','Всё устраивает','Хочу простой уход']]},
 {k:'now',h:'Как кожа прямо сейчас?',s:'Проверим, стоит ли добавлять что-то новое.',o:[['calm','Спокойная','Обычный крем не щиплет'],['irr','Раздражена','Жжёт, чешется или шелушится'],['med','Я на лечении','Есть схема от врача или недавно была процедура']]},
 {k:'sens',h:'Кожа капризная?',s:'Жирная тоже бывает чувствительной.',o:[['no','Нет','Обычно всё переносит'],['yes','Да','Часто краснеет или щиплет'],['idk','Не уверена','Тогда пойдём осторожно']]},
 {k:'cond',h:'Есть особые условия?',s:'Для этих случаев оставим только базу.',o:[['none','Нет','Обычный уход'],['preg','Беременность или планирую','Ретиноиды исключаем'],['bf','Кормлю грудью','Активы сверю с врачом'],['skip','Не хочу отвечать','Покажем только базу']]}];
+const goals=()=>S.q.goals?.length?S.q.goals:S.q.goal?[S.q.goal]:[];
 const lab=(k,v)=>Q.find(q=>q.k===k).o.find(o=>o[0]===v)?.[1]||'';
 const SK={oily:['Жирная кожа','Лёгкий гель или лосьон. Совсем без крема не надо: жирной коже влага тоже нужна.','лёгкий гель-крем'],combo:['Комбинированная кожа','Лёгкий лосьон на всё лицо, а плотный крем только туда, где тянет.','лёгкий лосьон, на сухие щёки крем поплотнее'],dry:['Сухая кожа','Кремовое умывание и плотный крем, лучше на чуть влажную кожу.','плотный крем'],norm:['Нормальная кожа','Не усложняй: простая база уже работает.','крем, который тебе комфортен'],idk:['Начнём с базы','Пару недель понаблюдай, где блестит, а где тянет. Потом пройди опрос ещё раз.','простой крем без отдушек']};
-const GO={acne:'Главное сейчас — мягкая база и SPF. Не скрабь и не дави. Если прыщи болезненные, глубокие или их много, иди к дерматологу: это лечится, терпеть не надо.',marks:'Следы темнеют на солнце, поэтому SPF каждый день — твой номер один. Обычно они бледнеют сами, но медленно, месяцами. Если остались ямки или рубцы, покажись дерматологу.',dots:'Спроси дерматолога про салициловую кислоту (BHA). Если ты к ней уже привыкла, поставь её на отдельный вечер.',shine:'Не умывайся до скрипа, кожа от этого только раздражается. Выбирай лёгкие текстуры.',red:'Меньше трения, горячей воды и отдушек. Если краснота держится, пусть посмотрит дерматолог.',dryness:'Сократи умывание до мягкого, крем наноси сразу после него. Сильные активы пока на паузу.',fine:'Не чини то, что не сломано.'};
+const GO={acne:'Не скрабь и не дави. Эффект обычно виден не раньше чем через полтора-два месяца, так что не бросай через неделю. Если прыщи болезненные, глубокие или их много, иди к дерматологу: это лечится, терпеть не надо.',marks:'Следы темнеют на солнце, поэтому SPF каждый день — твой номер один. Обычно они бледнеют сами, но медленно, месяцами. Если остались ямки или рубцы, покажись дерматологу.',dots:'Салициловая кислота (BHA) помогает чистить поры. Начни с одного вечера в неделю, а сами точки не дави.',shine:'Не умывайся до скрипа, кожа от этого только раздражается. Выбирай лёгкие текстуры.',red:'Меньше трения, горячей воды и отдушек. Если краснота держится, пусть посмотрит дерматолог.',dryness:'Сократи умывание до мягкого, крем наноси сразу после него. Сильные активы пока на паузу.',fine:'Не чини то, что не сломано.'};
 const D=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'],pad=n=>String(n).padStart(2,'0');
 const fresh=()=>({q:{},step:-1,a:'ret',b:'aha',shelf:{},act:{},weeks:{},notes:{},off:0,tip:0,tpl:'',ing:'',ingn:''});
 const KEY='polly-glow-club-1';let S=fresh();try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
@@ -171,7 +172,7 @@ function stop(x){const q=S.q;
  if(q.cond==='skip')return'ты пропустила вопрос об особых условиях, поэтому только база';
  if(q.now==='irr')return'кожа сейчас раздражена, дай ей успокоиться';
  if(q.now==='med')return'ты на лечении, схема врача важнее';
- if(has(STRONG,x)){if(q.sens==='yes'||q.sens==='idk')return'для чувствительной кожи сильные активы сама не ставлю';if(q.goal==='red'||q.goal==='dryness')return'при красноте и сухости сильные активы на паузе'}
+ if(has(STRONG,x)){if(q.sens==='yes'||q.sens==='idk')return'для чувствительной кожи сильные активы сама не ставлю';if(goals().some(g=>g==='red'||g==='dryness'))return'при красноте и сухости сильные активы на паузе'}
  return''}
 const INFO={
 ret:['Обновляет кожу, помогает с прыщами, следами и морщинками','Раз в неделю вечером, потом дважды. Первые недели может сушить','Retinol'],
@@ -190,11 +191,12 @@ dev:['Зависит от прибора','Только по инструкци�
 /* ===== ГОТОВЫЕ НЕДЕЛИ: [утро, вечер] на каждый день. + вместе, | одно на выбор, пусто = база ===== */
 const T={
 new:{n:'Я новичок',d:'Одна новинка за раз: ниацинамид. Месяц всё спокойно? Можно пробовать следующую неделю.',w:[['','ha'],['nia',''],['','ha'],['nia',''],['','ha'],['nia',''],['','']]},
+mix:{n:'Прыщи и следы',d:'BHA и азелаиновая вечером, витамин C с ниацинамидом утром.',w:[['','bha'],['vitc+nia',''],['','ha+cer'],['vitc+nia','aza'],['',''],['nia','ha+cer'],['','']]},
 pores:{n:'Прыщи и точки',d:'BHA для пор, азелаиновая для прыщей, ниацинамид от блеска.',w:[['','bha'],['nia',''],['','ha+cer'],['nia','aza'],['',''],['nia','ha+cer'],['','']]},
 tone:{n:'Следы и тон',d:'Витамин C с ниацинамидом утром, сильные активы два вечера в неделю.',w:[['','aza'],['vitc+nia',''],['','ha+cer'],['vitc+nia','ret|retal+cer'],['',''],['nia','ha+cer'],['','']]},
 calm:{n:'Сухость и краснота',d:'Только увлажнение и покой, без сильных активов.',w:[['','ha+cer'],['','cer'],['','ha+cer'],['','cer'],['','ha+cer'],['','cer'],['','']]},
 all:{n:'Все активы',d:'Карта: что и в какой день стоит. Не покупай всё сразу! Выбери один-два актива, остальные дни оставь базой.',w:[['','ret|retal+cer'],['vitc+nia','ha+cer'],['','aha|bha'],['vitc+nia','pep|pdrn'],['','aza+ha'],['nia','cer'],['','']]}};
-const auto=()=>!ready()?'all':stop('nia')?'calm':({acne:'pores',dots:'pores',shine:'pores',marks:'tone',red:'calm',dryness:'calm',fine:'new'})[S.q.goal];
+const auto=()=>{if(!ready())return'all';const g=goals(),h=(...l)=>l.some(x=>has(g,x));return stop('nia')||h('red','dryness')?'calm':h('acne','dots','shine')?h('marks')?'mix':'pores':h('marks')?'tone':'new'};
 const tpl=()=>S.tpl||auto();
 const parts=x=>x.split('+').map(g=>g.split('|').filter(k=>k&&!stop(k))).filter(g=>g.length);
 const say=p=>p.length?p.map(g=>g.map((k,i)=>i&&!/^[A-Z]{2}/.test(A[k])?A[k].toLowerCase():A[k]).join(' или ')).join(' + '):'База';
@@ -220,6 +222,14 @@ function art(s){
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Рисунок: героиня клуба ухаживает за кожей"><defs><linearGradient id="g${s}" x2="0" y2="1"><stop stop-color="${bg[0]}"/><stop offset="1" stop-color="${bg[1]}"/></linearGradient></defs><rect width="400" height="400" fill="url(#g${s})"/>${back}${hairB}<path d="M72 400q4-94 82-106h92q78 12 82 106z" fill="${robe}"/><path d="M174 226h52v66q-26 34-52 0z" fill="#d99478"/><path d="M154 294q46 56 92 0l16 6-62 100-62-100z" fill="#efb798"/><path d="M150 292l50 108h-42q-34-60-22-104zM250 292l-50 108h42q34-60 22-104z" fill="${robe}"/><path d="M150 292l50 108M250 292l-50 108" stroke="#3a0a18" stroke-opacity=".22" stroke-width="4"/><path d="M142 160q0-72 58-72t58 72q0 50-28 76-30 24-60 0-28-26-28-76z" fill="#efb798"/><path d="M236 104q22 20 22 56 0 50-28 76-14 11-30 12 40-40 36-144z" fill="#dd9a7e" opacity=".55"/><ellipse cx="162" cy="196" rx="14" ry="8" fill="#e77f86" opacity=".5"/><ellipse cx="238" cy="196" rx="14" ry="8" fill="#e77f86" opacity=".5"/>${eye}<path d="M200 172q-8 24-4 27 5 3 10 0" stroke="#c57d63" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M182 ${s==='pairs'?220:217}q10-9 18-3 8-6 18 ${s==='pairs'?0:3}-8 15-18 15t-18-15z" fill="#b3203f"/><path d="M184 218q16 5 32 0" stroke="#7a0f2a" stroke-width="2.5" fill="none"/>${hairF}<circle cx="141" cy="208" r="7" fill="#d9a55b"/><circle cx="259" cy="208" r="7" fill="#d9a55b"/>${front}</svg>`}
 const hero=(s,t,p)=>`<div class="hero">${PICS[s]?`<img src="${esc(PICS[s])}" alt="Кукла Полли">`:art(s)}<div><b>${t}</b>${p}</div></div>`;
 /* ---------- разделы ---------- */
+const START=['nia','bha','vitc','aza','ret'],SHOW=['bha','aza','vitc','nia','ret','ha','cer'],ACC={nia:'ниацинамид',bha:'BHA',vitc:'витамин C',aza:'азелаиновую',ret:'ретинол'};
+const kbOf=k=>{const p=KB.find(g=>g.k===k)?.l[0];return p?p.b+' '+p.n:''},base=(i,j)=>{const p=KB[i].l[j];return p.b+' '+p.n};
+/* активы под ответы: когда стоят в готовой неделе и что пока убрано */
+function mineActs(){const o={},cut=new Set;T[auto()].w.forEach((d,i)=>d.forEach((x,j)=>x&&x.split('+').forEach(g=>{const k=g.split('|')[0];if(stop(k)){cut.add(k);return}(o[k]??={am:[],pm:[]})[j?'pm':'am'].push(D[i].toLowerCase())})));
+ const g=goals();if(g.some(x=>['acne','dots','shine'].includes(x)))['bha','aza'].forEach(k=>stop(k)&&cut.add(k));if(has(g,'marks'))['vitc','aza'].forEach(k=>stop(k)&&cut.add(k));
+ const keys=SHOW.filter(k=>o[k]);return{o,keys,main:keys.filter(k=>has(START,k)),cut:[...cut]}}
+const days=(x)=>[x.am.length?'утром: '+x.am.join(', '):'',x.pm.length?'вечером: '+x.pm.join(', '):''].filter(Boolean).join('; ');
+const products=()=>{const k=S.q.skin;return{clean:base(0,k==='oily'||k==='combo'?0:1),oil:base(0,2),cream:k==='dry'?base(2,0):k==='norm'?base(2,2):base(1,0),rich:base(2,0),spf:base(3,0)}};
 const steps=()=>{const c=SK[S.q.skin][2];return{am:['Мягко умойся',c[0].toUpperCase()+c.slice(1),'SPF 30+ широкого спектра'],pm:['Сними макияж и SPF','Мягко умойся',c[0].toUpperCase()+c.slice(1)]}};
 /* ===== ПРОВЕРКА СОСТАВА ===== */
 const FIND={
@@ -255,15 +265,24 @@ const info=k=>`<p><b>Зачем:</b> ${INFO[k][0]}.</p><p><b>Как начать
 const chips=()=>`<div class="chips">${[...Object.entries(T).map(([k,x])=>[k,x.n]),['own','Своя']].map(([k,n])=>`<button data-do="tpl" data-v="${k}" aria-pressed="${k===tpl()}">${n}</button>`).join('')}</div>`;
 const V={
 care(){
- if(S.step>=0&&S.step<5){const q=Q[S.step];return `<div class="ask"><img src="${PICS.care}" alt=""><p>${q.s}</p></div><div class="in"><div class="sm">Вопрос ${S.step+1} из 5</div><div class="bar"><i style="width:${(S.step+1)*20}%"></i></div><h1>${q.h}</h1><div class="list">${q.o.map(o=>`<button class="opt" data-do="ans" data-v="${o[0]}"><b>${o[1]}</b><span>${o[2]}</span></button>`).join('')}</div><button class="txt" data-do="back">← Назад</button></div>`}
- if(S.step===5&&ready()){const k=SK[S.q.skin],p=steps(),q=S.q;let w='';
-  if(q.now==='irr')w='Кожа раздражена, поэтому активы на паузу. Только мягкая база, пока не успокоится. Не проходит или становится хуже — к дерматологу.';
+ if(S.step>=0&&S.step<5){const q=Q[S.step];return `<div class="ask"><img src="${PICS.care}" alt=""><p>${q.s}</p></div><div class="in"><div class="sm">Вопрос ${S.step+1} из 5</div><div class="bar"><i style="width:${(S.step+1)*20}%"></i></div><h1>${q.h}</h1><div class="list">${q.o.map(o=>`<button class="opt" data-do="${q.k==='goal'?'pick':'ans'}" data-v="${o[0]}"${q.k==='goal'?` aria-pressed="${has(goals(),o[0])}"`:''}><b>${o[1]}</b><span>${o[2]}</span></button>`).join('')}</div>${q.k==='goal'?`<button class="go" data-do="next5"${goals().length?'':' disabled'}>Дальше</button>`:''}<button class="txt" data-do="back">← Назад</button></div>`}
+ if(S.step===5&&ready()){const k=SK[S.q.skin],q=S.q,m=mineActs(),p=products(),g=goals();let w='';
+  if(q.now==='irr')w='Кожа раздражена, поэтому сильные активы на паузу. Сначала успокоим. Не проходит или становится хуже — к дерматологу.';
   else if(q.now==='med')w='Ты на лечении или после процедуры. Слушай врача, а не этот план. Новое добавляй только после его «да».';
   if(q.cond==='preg')w+=' Ретиноиды исключаем при беременности и её планировании. Остальные активы сверь с врачом.';
   if(q.cond==='bf')w+=' Кормишь грудью — активы сначала сверь с врачом.';
-  if(q.cond==='skip')w+=' Вопрос об особых условиях ты пропустила, поэтому здесь только база.';
-  const g=q.goal==='dots'&&(w||q.sens!=='no')?'Начни с мягкой базы и не дави точки. Активы, в том числе кислоты, сначала обсуди с дерматологом.':GO[q.goal];
-  return hero('result','Твой уход','План по твоим ответам. Можно менять.')+`<div class="in"><h1>${k[0]}</h1><p>${k[1]}</p>${w?`<div class="warn">${w}</div>`:''}<div class="box"><b>${lab('goal',q.goal)}</b><p>${g}</p></div><div class="two"><div class="box"><h2>Утро</h2><ol>${p.am.map(x=>`<li>${x}</li>`).join('')}</ol></div><div class="box"><h2>Вечер</h2><ol>${p.pm.map(x=>`<li>${x}</li>`).join('')}</ol></div></div><a class="go" style="text-align:center;text-decoration:none" href="#week">Показать мою неделю</a><div class="two"><button class="alt" data-do="story">Сохранить для сторис</button><button class="alt" data-do="share">Отправить подруге</button></div><button class="txt" data-do="start">Пройти заново</button></div>`}
+  if(q.cond==='skip')w+=' Вопрос об особых условиях ты пропустила, поэтому сильных активов здесь нет.';
+  const at=t=>m.keys.filter(k=>m.o[k][t].length).map(k=>`${A[k]} <span class="sm">${m.o[k][t].join(', ')}</span>`).join('<br>');
+  const li=(t,e)=>`<li><b>${t}</b>${e?`<br><span class="sm">${e}</span>`:''}</li>`;
+  const cr=S.q.skin==='combo'?`${p.cream}; на сухие щёки ${p.rich}`:p.cream,tip=x=>x==='dots'&&stop('bha')?'Начни с мягкой базы и не дави точки. Кислоты пока подождут.':GO[x];
+  const ord=START.filter(k=>m.o[k]),wk=ord.length?`<li><b>Недели 1–2:</b> только база${m.keys.length>m.main.length?' и увлажнение':''}</li>`+ord.map((k,i)=>`<li><b>Недели ${i*2+3}–${i*2+4}:</b> добавь ${ACC[k]}</li>`).join(''):'';
+  const card=k=>`<div class="box"><b>${A[k]}</b><p>${INFO[k][0]}.</p><p class="sm"><b>Когда:</b> ${days(m.o[k])}</p><p class="sm"><b>Например:</b> ${kbOf(k)}</p></div>`,soft=m.keys.filter(k=>!has(m.main,k));
+  return hero('result','Твой уход','Что наносить, когда и какие баночки поискать.')+`<div class="in"><div><h1>${k[0]}</h1><p class="sm">Задачи: ${g.map(x=>lab('goal',x).toLowerCase()).join(', ')}</p></div><p>${k[1]}</p>${w?`<div class="warn"><p>${w}</p></div>`:''}
+<h2>Что тебе поможет</h2><div class="list">${m.main.length?m.main.map(card).join('')+(soft.length?`<div class="box"><b>Увлажнение: ${soft.map(k=>A[k].toLowerCase()).join(' и ')}</b><p>Чтобы кожа не сохла от активов.</p><p class="sm"><b>Когда:</b> ${days(m.o[soft[0]])}</p><p class="sm"><b>Например:</b> ${soft.map(kbOf).join('; ')}</p></div>`:''):soft.map(card).join('')}</div>${m.cut.length?`<div class="warn"><b>Пока без них</b>${m.cut.map(k=>`<p>${A[k]}: ${stop(k)}.</p>`).join('')}</div>`:''}
+<div class="two"><div class="box"><h2>Утро</h2><ol>${li('Умойся',p.clean)}${at('am')?li('Нанеси актив по дням',at('am')):''}${li('Крем',cr)}${li('SPF 30+, каждый день',p.spf)}</ol></div><div class="box"><h2>Вечер</h2><ol>${li('Сними SPF и макияж',p.oil)}${li('Умойся',p.clean)}${at('pm')?li('Нанеси актив по дням',at('pm')):''}${li('Крем',cr)}</ol></div></div>
+${wk?`<div class="box"><h2>С чего начать</h2><p>Не всё сразу, а то не поймёшь, что сработало.</p><ul>${wk}</ul><p class="sm">Щиплет или краснеет — вернись на шаг назад.</p></div>`:''}
+<div class="box"><h2>Важное для тебя</h2>${g.map(x=>`<p><b>${lab('goal',x)}.</b> ${tip(x)}</p>`).join('')}</div>
+<a class="go" style="text-align:center;text-decoration:none" href="#week">Показать мою неделю</a><div class="two"><button class="alt" data-do="story">Сохранить для сторис</button><button class="alt" data-do="share">Отправить подруге</button></div><p class="sm">Баночки — просто примеры. Подойдут и другие с тем же активом.</p><button class="txt" data-do="start">Пройти заново</button></div>`}
  return hero('care','Алло, красотка!','Пять вопросов о коже, и план на утро и вечер готов.')+`<div class="in"><h1>Что нанести сегодня?</h1><p>Разберёмся, какой крем твой, что развести по разным дням, а где хватит простой базы.</p><button class="go" data-do="start">Подобрать уход</button><div class="two"><a class="alt" style="text-align:center;text-decoration:none" href="#pairs">Проверить два средства</a><button class="alt" data-do="share">Отправить подруге</button></div></div>`},
 pairs(){const v=pair(S.a,S.b),sel=(i,x)=>`<label>${i==='a'?'Первая баночка':'Вторая баночка'}<select id="pair-${i}" data-ch="${i}">${Object.entries(A).map(([k,n])=>`<option value="${k}"${k===x?' selected':''}>${n}</option>`).join('')}</select></label>`,r=has(RET,S.a)||has(RET,S.b);
  return hero('pairs','Ну и пара!','Дружат или подерутся?')+`<div class="in"><h1>Что с чем наносить?</h1><div class="two">${sel('a',S.a)}${sel('b',S.b)}</div><div class="box" aria-live="polite"><div class="verdict ${v[0]}">${v[1]}</div><p>${v[2]}</p>${proof(v)}${[...new Set([S.a,S.b])].map(k=>`<p class="sm"><b>${A[k]}:</b> ${INFO[k][0][0].toLowerCase()+INFO[k][0].slice(1)}.</p>`).join('')}${r?'<p><b>Про ретиноиды:</b> только вечером, днём SPF. При беременности и её планировании исключи.</p>':''}</div><p class="sm">Это про обычные баночки. Аптечное лечение и процедуры сюда не входят.</p><a class="alt" style="text-align:center;text-decoration:none" href="#shelf">Не знаю актив, проверить состав</a></div>`},
@@ -305,12 +324,13 @@ async function story(){
  try{await im.decode();const s=Math.min(im.width,im.height*W/800),h=s*800/W;g.drawImage(im,(im.width-s)/2,(im.height-h)*.1,s,h,0,0,W,800)}catch{}
  g.fillStyle='#fffaf6';g.beginPath();g.moveTo(0,770);g.quadraticCurveTo(540,700,1080,770);g.lineTo(W,H);g.lineTo(0,H);g.fill();
  const text=(t,x,y,f,col,lh,max=900)=>{g.font=f;g.fillStyle=col;let l='';for(const w of t.split(' ')){if(l&&g.measureText(l+' '+w).width>max){g.fillText(l,x,y);y+=lh;l=w}else l=l?l+' '+w:w}g.fillText(l,x,y);return y+lh};
- const P='italic 500 ',pf='px "Playfair Display",Georgia,serif',p=steps();
- let y=text(SK[S.q.skin][0],90,890,P+82+pf,'#5c0f27',92);y=text('Моя задача: '+lab('goal',S.q.goal).toLowerCase(),90,y-18,'500 38px Inter,sans-serif','#76505a',50);
- for(const [t,l] of [['Утро',p.am],['Вечер',p.pm]]){y=text(t,90,y+46,P+60+pf,'#a51f43',62);for(const s of l)y=text('•  '+s,90,y,'500 39px Inter,sans-serif','#3a0a18',54)}
+ const P='italic 500 ',pf='px "Playfair Display",Georgia,serif',p=steps(),m=mineActs(),ad=t=>(m.main.length?m.main:m.keys).filter(k=>m.o[k][t].length).map(k=>A[k]+': '+m.o[k][t].join(', '));p.am.splice(1,0,...ad('am'));p.pm.splice(2,0,...ad('pm'));
+ let y=text(SK[S.q.skin][0],90,890,P+82+pf,'#5c0f27',92);y=text('Мои задачи: '+goals().map(x=>lab('goal',x).toLowerCase()).join(', '),90,y-18,'500 38px Inter,sans-serif','#76505a',50);
+ for(const [t,l] of [['Утро',p.am],['Вечер',p.pm]]){y=text(t,90,y+34,P+54+pf,'#a51f43',54);for(const s of l)y=text('•  '+s,90,y,'500 33px Inter,sans-serif','#3a0a18',44)}
  g.fillStyle='#5c0f27';g.fillRect(0,1770,W,150);text('Polly Glow Club',90,1862,P+56+pf,'#fff0ea',50);g.textAlign='right';text('@heeypollyy',990,1860,'600 38px Inter,sans-serif','#f6b8c3',50);
  $('story').innerHTML=`<div><h2>Готово!</h2><p>Зажми картинку и сохрани. На компьютере — правой кнопкой.</p><img alt="Карточка с планом ухода" src="${c.toDataURL('image/png')}"><button class="go" data-do="close">Закрыть</button></div>`;$('story').showModal()}
 const DO={
+ pick(v){let g=goals();if(has(g,v))g=g.filter(x=>x!==v);else if(v==='fine')g=['fine'];else{g=g.filter(x=>x!=='fine');if(g.length>2){toast('Можно выбрать до трёх');return}g=[...g,v]}S.q.goals=g;S.q.goal=g[0]||'';draw();$('app').querySelector(`[data-v="${v}"]`).focus({preventScroll:true})},next5(){S.step++;draw(1)},
  scan(){busy='';R=scan(S.ing);draw();$('ing-res').scrollIntoView({block:'start'})},pic(){$('ing-file').click()},
  addp(){const k=R.keys[0],o=S.act[k];S.act[k]={n:S.ingn,f:o?.f||''};draw();toast('Добавила: '+A[k],()=>{if(o)S.act[k]=o;else delete S.act[k]})},
  start(){S.q={};S.tpl='';S.step=0;draw(1)},back(){S.step--;draw(1)},ans(v){S.q[Q[S.step].k]=v;S.step++;draw(1)},story,
